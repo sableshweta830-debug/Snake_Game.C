@@ -3,10 +3,10 @@
 #include <math.h>
 #include <stdio.h>
 
-static bool DrawNeonButton(Rectangle rect, const char *label, Vector2 mousePos,
+static bool DrawNeonButton(const GameState *state, Rectangle rect, const char *label, Vector2 mousePos,
                            Color accent, Color bg, Color textCol, int fontSize)
 {
-    bool hovered = CheckCollisionPointRec(mousePos, rect);
+    bool hovered = !state->transitioning && CheckCollisionPointRec(mousePos, rect);
     Rectangle drawRect = rect;
     if (hovered) {
         drawRect.x -= 4.0f;
@@ -113,7 +113,7 @@ static void DrawMainMenuScreen(GameState *state, Vector2 mousePos)
     for (int i = 0; i < 6; i++) {
         Rectangle r = { VIRTUAL_WIDTH * 0.5f - btnW * 0.5f, startY + i * (btnH + gap), btnW, btnH };
         Color accent = (i == 0) ? pal.primary : ((i == 5) ? pal.foodNormal : pal.accent);
-        if (DrawNeonButton(r, labels[i], mousePos, accent, pal.panelBg, pal.textMain, 22)) {
+        if (DrawNeonButton(state, r, labels[i], mousePos, accent, pal.panelBg, pal.textMain, 22)) {
             Game_PlayClick(state);
             switch (i) {
                 case 0: Game_RequestScreen(state, SCREEN_MODE_SELECT); break;
@@ -152,7 +152,7 @@ static void DrawModeSelectScreen(GameState *state, Vector2 mousePos)
         int col = i % 2;
         int row = i / 2;
         Rectangle card = { 210.0f + col * 450.0f, 160.0f + row * 195.0f, 410.0f, 165.0f };
-        if (DrawNeonButton(card, "", mousePos, cols[i], pal.panelBg, pal.textMain, 20)) {
+        if (DrawNeonButton(state, card, "", mousePos, cols[i], pal.panelBg, pal.textMain, 20)) {
             Game_PlayClick(state);
             Game_StartNewRun(state, (GameMode)i);
             Game_RequestScreen(state, SCREEN_PLAYING);
@@ -162,7 +162,7 @@ static void DrawModeSelectScreen(GameState *state, Vector2 mousePos)
     }
 
     Rectangle backBtn = { VIRTUAL_WIDTH * 0.5f - 140.0f, 590.0f, 280.0f, 54.0f };
-    if (DrawNeonButton(backBtn, "BACK TO MENU", mousePos, pal.accent, pal.panelBg, pal.textMain, 20)) {
+    if (DrawNeonButton(state, backBtn, "BACK TO MENU", mousePos, pal.accent, pal.panelBg, pal.textMain, 20)) {
         Game_PlayClick(state);
         Game_RequestScreen(state, SCREEN_MENU);
     }
@@ -181,7 +181,7 @@ static void DrawDifficultyScreen(GameState *state, Vector2 mousePos)
         Difficulty d = (Difficulty)(i + 1);
         bool selected = (state->settings.difficulty == d);
         Rectangle r = { VIRTUAL_WIDTH * 0.5f - 230.0f, 175.0f + i * 118.0f, 460.0f, 94.0f };
-        if (DrawNeonButton(r, "", mousePos, cols[i], pal.panelBg, pal.textMain, 20)) {
+        if (DrawNeonButton(state, r, "", mousePos, cols[i], pal.panelBg, pal.textMain, 20)) {
             Game_PlayClick(state);
             Game_SetDifficulty(state, d);
             Game_SaveData(state);
@@ -192,7 +192,7 @@ static void DrawDifficultyScreen(GameState *state, Vector2 mousePos)
     }
 
     Rectangle backBtn = { VIRTUAL_WIDTH * 0.5f - 140.0f, 575.0f, 280.0f, 54.0f };
-    if (DrawNeonButton(backBtn, "BACK TO MENU", mousePos, pal.accent, pal.panelBg, pal.textMain, 20)) {
+    if (DrawNeonButton(state, backBtn, "BACK TO MENU", mousePos, pal.accent, pal.panelBg, pal.textMain, 20)) {
         Game_PlayClick(state);
         Game_RequestScreen(state, SCREEN_MENU);
     }
@@ -227,7 +227,7 @@ static void DrawInstructionsScreen(GameState *state, Vector2 mousePos)
     DrawText("Shield lets you pass obstacles & wrap walls!", 705, 435, 18, pal.textDim);
 
     Rectangle backBtn = { VIRTUAL_WIDTH * 0.5f - 140.0f, 595.0f, 280.0f, 54.0f };
-    if (DrawNeonButton(backBtn, "BACK TO MENU", mousePos, pal.accent, pal.panelBg, pal.textMain, 20)) {
+    if (DrawNeonButton(state, backBtn, "BACK TO MENU", mousePos, pal.accent, pal.panelBg, pal.textMain, 20)) {
         Game_PlayClick(state);
         Game_RequestScreen(state, SCREEN_MENU);
     }
@@ -243,25 +243,25 @@ static void DrawSettingsScreen(GameState *state, Vector2 mousePos)
     Rectangle r3 = { VIRTUAL_WIDTH * 0.5f - 230.0f, 339.0f, 460.0f, 68.0f };
     Rectangle r4 = { VIRTUAL_WIDTH * 0.5f - 230.0f, 426.0f, 460.0f, 68.0f };
 
-    if (DrawNeonButton(r1, TextFormat("MUSIC: %s", state->settings.musicEnabled ? "ON" : "OFF"),
+    if (DrawNeonButton(state, r1, TextFormat("MUSIC: %s", state->settings.musicEnabled ? "ON" : "OFF"),
                        mousePos, pal.primary, pal.panelBg, pal.textMain, 22)) {
         state->settings.musicEnabled = !state->settings.musicEnabled;
         Game_PlayClick(state);
         Game_SaveData(state);
     }
-    if (DrawNeonButton(r2, TextFormat("SOUND FX: %s", state->settings.soundEnabled ? "ON" : "OFF"),
+    if (DrawNeonButton(state, r2, TextFormat("SOUND FX: %s", state->settings.soundEnabled ? "ON" : "OFF"),
                        mousePos, pal.primary, pal.panelBg, pal.textMain, 22)) {
         state->settings.soundEnabled = !state->settings.soundEnabled;
         Game_PlayClick(state);
         Game_SaveData(state);
     }
-    if (DrawNeonButton(r3, TextFormat("DIFFICULTY: %s", Game_GetDifficultyName(state->settings.difficulty)),
+    if (DrawNeonButton(state, r3, TextFormat("DIFFICULTY: %s", Game_GetDifficultyName(state->settings.difficulty)),
                        mousePos, pal.accent, pal.panelBg, pal.textMain, 22)) {
         Game_CycleDifficulty(state);
         Game_PlayClick(state);
         Game_SaveData(state);
     }
-    if (DrawNeonButton(r4, TextFormat("THEME: %s", Game_GetThemeName(state->settings.theme)),
+    if (DrawNeonButton(state, r4, TextFormat("THEME: %s", Game_GetThemeName(state->settings.theme)),
                        mousePos, pal.secondary, pal.panelBg, pal.textMain, 22)) {
         Game_CycleTheme(state);
         Game_PlayClick(state);
@@ -269,7 +269,7 @@ static void DrawSettingsScreen(GameState *state, Vector2 mousePos)
     }
 
     Rectangle backBtn = { VIRTUAL_WIDTH * 0.5f - 140.0f, 555.0f, 280.0f, 54.0f };
-    if (DrawNeonButton(backBtn, "BACK TO MENU", mousePos, pal.accent, pal.panelBg, pal.textMain, 20)) {
+    if (DrawNeonButton(state, backBtn, "BACK TO MENU", mousePos, pal.accent, pal.panelBg, pal.textMain, 20)) {
         Game_PlayClick(state);
         Game_RequestScreen(state, SCREEN_MENU);
     }
@@ -290,18 +290,19 @@ static void DrawHighScoresScreen(GameState *state, Vector2 mousePos)
         int y = 232 + i * 50;
         HighScoreEntry e = state->leaderboard[i];
         if (e.score > 0) {
-            DrawText(TextFormat("#%d   %d PTS   |   LVL %d   |   %s (%s)",
-                                i + 1, e.score, e.level,
-                                Game_GetModeName(e.mode),
-                                Game_GetDifficultyName(e.difficulty)),
-                     360, y, 20, pal.textMain);
+            Graphics_DrawCenteredText(
+                TextFormat("#%d   %d PTS   |   LVL %d   |   %s (%s)",
+                           i + 1, e.score, e.level,
+                           Game_GetModeName(e.mode),
+                           Game_GetDifficultyName(e.difficulty)),
+                VIRTUAL_WIDTH / 2, y, 18, pal.textMain);
         } else {
-            DrawText(TextFormat("#%d   ---", i + 1), 360, y, 20, pal.textDim);
+            Graphics_DrawCenteredText(TextFormat("#%d   ---", i + 1), VIRTUAL_WIDTH / 2, y, 18, pal.textDim);
         }
     }
 
     Rectangle backBtn = { VIRTUAL_WIDTH * 0.5f - 140.0f, 565.0f, 280.0f, 54.0f };
-    if (DrawNeonButton(backBtn, "BACK TO MENU", mousePos, pal.accent, pal.panelBg, pal.textMain, 20)) {
+    if (DrawNeonButton(state, backBtn, "BACK TO MENU", mousePos, pal.accent, pal.panelBg, pal.textMain, 20)) {
         Game_PlayClick(state);
         Game_RequestScreen(state, SCREEN_MENU);
     }
@@ -320,15 +321,15 @@ static void DrawPausedOverlay(GameState *state, Vector2 mousePos)
     Rectangle b2 = { VIRTUAL_WIDTH * 0.5f - 150.0f, 358.0f, 300.0f, 56.0f };
     Rectangle b3 = { VIRTUAL_WIDTH * 0.5f - 150.0f, 431.0f, 300.0f, 56.0f };
 
-    if (DrawNeonButton(b1, "RESUME (P)", mousePos, pal.primary, pal.bgDark, pal.textMain, 20)) {
+    if (DrawNeonButton(state, b1, "RESUME (P)", mousePos, pal.primary, pal.bgDark, pal.textMain, 20)) {
         Game_TogglePause(state);
     }
-    if (DrawNeonButton(b2, "RESTART", mousePos, pal.secondary, pal.bgDark, pal.textMain, 20)) {
+    if (DrawNeonButton(state, b2, "RESTART", mousePos, pal.secondary, pal.bgDark, pal.textMain, 20)) {
         Game_PlayClick(state);
         Game_StartNewRun(state, state->mode);
         Game_RequestScreen(state, SCREEN_PLAYING);
     }
-    if (DrawNeonButton(b3, "MAIN MENU", mousePos, pal.foodNormal, pal.bgDark, pal.textMain, 20)) {
+    if (DrawNeonButton(state, b3, "MAIN MENU", mousePos, pal.foodNormal, pal.bgDark, pal.textMain, 20)) {
         Game_PlayClick(state);
         Game_RequestScreen(state, SCREEN_MENU);
     }
@@ -355,16 +356,17 @@ static void DrawEndScreen(GameState *state, Vector2 mousePos, bool isVictory)
     Rectangle b2 = { VIRTUAL_WIDTH * 0.5f - 160.0f, box.y + 335.0f, 320.0f, 56.0f };
     Rectangle b3 = { VIRTUAL_WIDTH * 0.5f - 160.0f, box.y + 405.0f, 320.0f, 56.0f };
 
-    if (DrawNeonButton(b1, "PLAY AGAIN (R)", mousePos, pal.primary, pal.bgDark, pal.textMain, 20) || IsKeyPressed(KEY_R)) {
+    bool allowKeys = !state->transitioning;
+    if (DrawNeonButton(state, b1, "PLAY AGAIN (R)", mousePos, pal.primary, pal.bgDark, pal.textMain, 20) || (allowKeys && IsKeyPressed(KEY_R))) {
         Game_PlayClick(state);
         Game_StartNewRun(state, state->mode);
         Game_RequestScreen(state, SCREEN_PLAYING);
     }
-    if (DrawNeonButton(b2, "MAIN MENU (M)", mousePos, pal.accent, pal.bgDark, pal.textMain, 20) || IsKeyPressed(KEY_M)) {
+    if (DrawNeonButton(state, b2, "MAIN MENU (M)", mousePos, pal.accent, pal.bgDark, pal.textMain, 20) || (allowKeys && IsKeyPressed(KEY_M))) {
         Game_PlayClick(state);
         Game_RequestScreen(state, SCREEN_MENU);
     }
-    if (DrawNeonButton(b3, "EXIT GAME (X)", mousePos, pal.foodNormal, pal.bgDark, pal.textMain, 20) || IsKeyPressed(KEY_X)) {
+    if (DrawNeonButton(state, b3, "EXIT GAME (X)", mousePos, pal.foodNormal, pal.bgDark, pal.textMain, 20) || (allowKeys && IsKeyPressed(KEY_X))) {
         Game_PlayClick(state);
         state->shouldExit = true;
     }

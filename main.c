@@ -34,6 +34,7 @@ int main(void)
         float winW = (float)GetScreenWidth();
         float winH = (float)GetScreenHeight();
         float scale = fminf(winW / VIRTUAL_WIDTH, winH / VIRTUAL_HEIGHT);
+        if (scale <= 0.001f) scale = 0.001f;
         Rectangle destRect = {
             (winW - VIRTUAL_WIDTH * scale) * 0.5f,
             (winH - VIRTUAL_HEIGHT * scale) * 0.5f,
