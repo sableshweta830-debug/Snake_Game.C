@@ -1,0 +1,9 @@
+# Build artifacts
+*.exe
+*.o
+*.obj
+*.out
+
+# Runtime save & score files
+highscore.txt
+snake_save.dat
