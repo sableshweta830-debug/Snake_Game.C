@@ -1,0 +1,13 @@
+CompileFlags:
+  Add:
+    - --target=x86_64-w64-mingw32
+    - -std=c11
+    - -Wall
+    - -Wextra
+    - -Ic:/Users/Asus/OneDrive/Desktop/sanke_game
+    - -isystem
+    - C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include
+    - -isystem
+    - C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include-fixed
+    - -isystem
+    - C:/msys64/ucrt64/include

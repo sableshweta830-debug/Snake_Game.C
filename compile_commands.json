@@ -1,0 +1,22 @@
+[
+  {
+    "directory": "C:/Users/Asus/OneDrive/Desktop/sanke_game",
+    "command": "C:/msys64/ucrt64/bin/gcc.exe -Wall -Wextra -std=c11 -O2 -IC:/Users/Asus/OneDrive/Desktop/sanke_game -isystem C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include -isystem C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include-fixed -isystem C:/msys64/ucrt64/include -c main.c -o main.o",
+    "file": "C:/Users/Asus/OneDrive/Desktop/sanke_game/main.c"
+  },
+  {
+    "directory": "C:/Users/Asus/OneDrive/Desktop/sanke_game",
+    "command": "C:/msys64/ucrt64/bin/gcc.exe -Wall -Wextra -std=c11 -O2 -IC:/Users/Asus/OneDrive/Desktop/sanke_game -isystem C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include -isystem C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include-fixed -isystem C:/msys64/ucrt64/include -c game.c -o game.o",
+    "file": "C:/Users/Asus/OneDrive/Desktop/sanke_game/game.c"
+  },
+  {
+    "directory": "C:/Users/Asus/OneDrive/Desktop/sanke_game",
+    "command": "C:/msys64/ucrt64/bin/gcc.exe -Wall -Wextra -std=c11 -O2 -IC:/Users/Asus/OneDrive/Desktop/sanke_game -isystem C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include -isystem C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include-fixed -isystem C:/msys64/ucrt64/include -c graphics.c -o graphics.o",
+    "file": "C:/Users/Asus/OneDrive/Desktop/sanke_game/graphics.c"
+  },
+  {
+    "directory": "C:/Users/Asus/OneDrive/Desktop/sanke_game",
+    "command": "C:/msys64/ucrt64/bin/gcc.exe -Wall -Wextra -std=c11 -O2 -IC:/Users/Asus/OneDrive/Desktop/sanke_game -isystem C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include -isystem C:/msys64/ucrt64/lib/gcc/x86_64-w64-mingw32/16.2.0/include-fixed -isystem C:/msys64/ucrt64/include -c menu.c -o menu.o",
+    "file": "C:/Users/Asus/OneDrive/Desktop/sanke_game/menu.c"
+  }
+]
