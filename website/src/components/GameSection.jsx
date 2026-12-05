@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 
-const KEY_MAP = {
-  up: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
-  down: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 },
-  left: { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 },
-  right: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
-  pause: { key: 'p', code: 'KeyP', keyCode: 80 },
+const DIR_CODE = {
+  up: 1,
+  down: 2,
+  left: 3,
+  right: 4,
 };
 
 export default function GameSection() {
@@ -43,29 +42,20 @@ export default function GameSection() {
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
-  const sendVirtualKey = (action) => {
-    const win = iframeRef.current?.contentWindow;
-    const doc = win?.document;
-    const spec = KEY_MAP[action];
-    if (!win || !doc || !spec) return;
+  const handleTouchSteer = (e, dir) => {
+    e.preventDefault();
+    const mod = iframeRef.current?.contentWindow?.Module;
+    if (mod && typeof mod._Web_Steer === 'function') {
+      mod._Web_Steer(DIR_CODE[dir]);
+    }
+  };
 
-    const canvas = doc.getElementById('canvas');
-    canvas?.focus();
-
-    const opts = {
-      key: spec.key,
-      code: spec.code,
-      keyCode: spec.keyCode,
-      which: spec.keyCode,
-      bubbles: true,
-      cancelable: true,
-    };
-    win.dispatchEvent(new KeyboardEvent('keydown', opts));
-    doc.dispatchEvent(new KeyboardEvent('keydown', opts));
-    setTimeout(() => {
-      win.dispatchEvent(new KeyboardEvent('keyup', opts));
-      doc.dispatchEvent(new KeyboardEvent('keyup', opts));
-    }, 50);
+  const handleTouchPause = (e) => {
+    e.preventDefault();
+    const mod = iframeRef.current?.contentWindow?.Module;
+    if (mod && typeof mod._Web_TogglePause === 'function') {
+      mod._Web_TogglePause();
+    }
   };
 
   const toggleFullscreen = async () => {
@@ -155,28 +145,52 @@ export default function GameSection() {
               {showTouchPad && (
                 <div className="touch-pad" aria-label="Mobile Touch Controls">
                   <div className="touch-dpad">
-                    <button type="button" className="touch-btn touch-up" onClick={() => sendVirtualKey('up')} aria-label="Move Up">
+                    <button
+                      type="button"
+                      className="touch-btn touch-up"
+                      onPointerDown={(e) => handleTouchSteer(e, 'up')}
+                      aria-label="Move Up"
+                    >
                       ▲
                     </button>
-                    <button type="button" className="touch-btn touch-left" onClick={() => sendVirtualKey('left')} aria-label="Move Left">
+                    <button
+                      type="button"
+                      className="touch-btn touch-left"
+                      onPointerDown={(e) => handleTouchSteer(e, 'left')}
+                      aria-label="Move Left"
+                    >
                       ◀
                     </button>
-                    <button type="button" className="touch-btn touch-down" onClick={() => sendVirtualKey('down')} aria-label="Move Down">
+                    <button
+                      type="button"
+                      className="touch-btn touch-down"
+                      onPointerDown={(e) => handleTouchSteer(e, 'down')}
+                      aria-label="Move Down"
+                    >
                       ▼
                     </button>
-                    <button type="button" className="touch-btn touch-right" onClick={() => sendVirtualKey('right')} aria-label="Move Right">
+                    <button
+                      type="button"
+                      className="touch-btn touch-right"
+                      onPointerDown={(e) => handleTouchSteer(e, 'right')}
+                      aria-label="Move Right"
+                    >
                       ▶
                     </button>
                   </div>
 
-                  <button type="button" className="btn btn-secondary touch-pause" onClick={() => sendVirtualKey('pause')}>
+                  <button
+                    type="button"
+                    className="btn btn-secondary touch-pause"
+                    onPointerDown={handleTouchPause}
+                  >
                     ⏸ Pause
                   </button>
                 </div>
               )}
 
               <p className="card-text" style={{ marginTop: '0.75rem', fontSize: '0.85rem', textAlign: 'center' }}>
-                Desktop: click screen &amp; use <strong>WASD / Arrows</strong> &nbsp;|&nbsp; Mobile: <strong>Swipe</strong> on the arena or use the <strong>Touch Pad</strong>.
+                Desktop: click screen &amp; use <strong>WASD / Arrows</strong> &nbsp;|&nbsp; Mobile: <strong>Swipe</strong> on the arena or tap the <strong>Touch Pad</strong>.
               </p>
             </div>
           ) : (

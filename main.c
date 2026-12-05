@@ -12,6 +12,24 @@ typedef struct {
     GameState state;
 } AppContext;
 
+#if defined(PLATFORM_WEB)
+static AppContext *g_webCtx = NULL;
+
+EMSCRIPTEN_KEEPALIVE void Web_Steer(int dir)
+{
+    if (g_webCtx && dir >= DIR_UP && dir <= DIR_RIGHT) {
+        Game_Steer(&g_webCtx->state, (Direction)dir);
+    }
+}
+
+EMSCRIPTEN_KEEPALIVE void Web_TogglePause(void)
+{
+    if (g_webCtx) {
+        Game_TogglePause(&g_webCtx->state);
+    }
+}
+#endif
+
 static Vector2 GetVirtualMouse(Rectangle destRect)
 {
     Vector2 raw = GetMousePosition();
@@ -73,6 +91,7 @@ int main(void)
     Game_Init(&ctx.state);
 
 #if defined(PLATFORM_WEB)
+    g_webCtx = &ctx;
     emscripten_set_main_loop_arg(UpdateDrawFrame, &ctx, 0, 1);
 #else
     while (!WindowShouldClose() && !ctx.state.shouldExit) {

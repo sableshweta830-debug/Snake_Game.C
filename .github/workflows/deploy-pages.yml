@@ -40,6 +40,7 @@ jobs:
             -I/tmp/raylib/src \
             "$RAYLIB_LIB" \
             -s USE_GLFW=3 -s ASYNCIFY -s TOTAL_MEMORY=67108864 -s ALLOW_MEMORY_GROWTH=1 \
+            -s 'EXPORTED_FUNCTIONS=["_main","_Web_Steer","_Web_TogglePause"]' \
             --shell-file website/emscripten_shell.html \
             -o website/public/game/snake_evolution.html
 

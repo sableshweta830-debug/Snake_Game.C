@@ -212,6 +212,7 @@ void Game_Update(GameState *state, float dt);
 
 void Game_RequestScreen(GameState *state, ScreenState nextScreen);
 void Game_SetDifficulty(GameState *state, Difficulty diff);
+void Game_Steer(GameState *state, Direction dir);
 void Game_TogglePause(GameState *state);
 void Game_CycleDifficulty(GameState *state);
 void Game_CycleTheme(GameState *state);

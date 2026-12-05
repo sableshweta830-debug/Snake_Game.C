@@ -504,6 +504,16 @@ void Game_CycleTheme(GameState *state)
     state->settings.theme = (ThemeId)((state->settings.theme + 1) % THEME_COUNT);
 }
 
+static bool IsOppositeDir(Direction a, Direction b);
+static void EnqueueDirection(GameState *state, Direction next);
+
+void Game_Steer(GameState *state, Direction dir)
+{
+    if (!state || state->currentScreen != SCREEN_PLAYING || state->gameOver || state->victory)
+        return;
+    EnqueueDirection(state, dir);
+}
+
 void Game_TogglePause(GameState *state)
 {
     if (state->currentScreen == SCREEN_PLAYING && !state->gameOver) {
@@ -746,22 +756,27 @@ static void HandleGameInput(GameState *state)
     if (IsKeyPressed(KEY_A) || IsKeyPressed(KEY_LEFT))  EnqueueDirection(state, DIR_LEFT);
     if (IsKeyPressed(KEY_D) || IsKeyPressed(KEY_RIGHT)) EnqueueDirection(state, DIR_RIGHT);
 
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-        swipeStart = GetMousePosition();
-        swipeActive = true;
-    } else if (swipeActive && IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-        Vector2 cur = GetMousePosition();
-        float dx = cur.x - swipeStart.x;
-        float dy = cur.y - swipeStart.y;
-        if (fabsf(dx) > 26.0f || fabsf(dy) > 26.0f) {
-            if (fabsf(dx) > fabsf(dy)) {
-                EnqueueDirection(state, (dx > 0.0f) ? DIR_RIGHT : DIR_LEFT);
-            } else {
-                EnqueueDirection(state, (dy > 0.0f) ? DIR_DOWN : DIR_UP);
+    bool hasTouch = (GetTouchPointCount() > 0);
+    bool pointerDown = hasTouch || IsMouseButtonDown(MOUSE_BUTTON_LEFT);
+    Vector2 pointerPos = hasTouch ? GetTouchPosition(0) : GetMousePosition();
+
+    if (pointerDown) {
+        if (!swipeActive) {
+            swipeStart = pointerPos;
+            swipeActive = true;
+        } else {
+            float dx = pointerPos.x - swipeStart.x;
+            float dy = pointerPos.y - swipeStart.y;
+            if (fabsf(dx) > 18.0f || fabsf(dy) > 18.0f) {
+                if (fabsf(dx) > fabsf(dy)) {
+                    EnqueueDirection(state, (dx > 0.0f) ? DIR_RIGHT : DIR_LEFT);
+                } else {
+                    EnqueueDirection(state, (dy > 0.0f) ? DIR_DOWN : DIR_UP);
+                }
+                swipeStart = pointerPos;
             }
-            swipeStart = cur;
         }
-    } else if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+    } else {
         swipeActive = false;
     }
 
