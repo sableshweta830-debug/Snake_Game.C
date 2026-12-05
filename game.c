@@ -738,10 +738,32 @@ static void EnqueueDirection(GameState *state, Direction next)
 
 static void HandleGameInput(GameState *state)
 {
+    static Vector2 swipeStart = {0, 0};
+    static bool swipeActive = false;
+
     if (IsKeyPressed(KEY_W) || IsKeyPressed(KEY_UP))    EnqueueDirection(state, DIR_UP);
     if (IsKeyPressed(KEY_S) || IsKeyPressed(KEY_DOWN))  EnqueueDirection(state, DIR_DOWN);
     if (IsKeyPressed(KEY_A) || IsKeyPressed(KEY_LEFT))  EnqueueDirection(state, DIR_LEFT);
     if (IsKeyPressed(KEY_D) || IsKeyPressed(KEY_RIGHT)) EnqueueDirection(state, DIR_RIGHT);
+
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        swipeStart = GetMousePosition();
+        swipeActive = true;
+    } else if (swipeActive && IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+        Vector2 cur = GetMousePosition();
+        float dx = cur.x - swipeStart.x;
+        float dy = cur.y - swipeStart.y;
+        if (fabsf(dx) > 26.0f || fabsf(dy) > 26.0f) {
+            if (fabsf(dx) > fabsf(dy)) {
+                EnqueueDirection(state, (dx > 0.0f) ? DIR_RIGHT : DIR_LEFT);
+            } else {
+                EnqueueDirection(state, (dy > 0.0f) ? DIR_DOWN : DIR_UP);
+            }
+            swipeStart = cur;
+        }
+    } else if (IsMouseButtonReleased(MOUSE_BUTTON_LEFT)) {
+        swipeActive = false;
+    }
 
     if (IsKeyPressed(KEY_P) || IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_SPACE)) {
         Game_TogglePause(state);

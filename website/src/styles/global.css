@@ -462,6 +462,66 @@ body {
   aspect-ratio: auto;
 }
 
+.touch-pad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.touch-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(2, 56px);
+  gap: 8px;
+}
+
+.touch-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.touch-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.touch-down {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.touch-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.touch-btn {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: rgba(13, 20, 44, 0.9);
+  border: 1px solid rgba(40, 255, 130, 0.5);
+  color: var(--neon-green);
+  font-size: 1.25rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.touch-btn:active {
+  background: rgba(40, 255, 130, 0.25);
+  transform: scale(0.95);
+}
+
+.touch-pause {
+  padding: 0.9rem 1.35rem;
+  touch-action: manipulation;
+}
+
 .cabinet-screen {
   min-height: 390px;
   border-radius: 14px;
