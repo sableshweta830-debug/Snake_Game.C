@@ -2,7 +2,23 @@ import { useEffect, useRef, useState } from 'react';
 
 export default function GameSection() {
   const cabinetRef = useRef(null);
+  const iframeRef = useRef(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [wasmReady, setWasmReady] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch('./game/snake_evolution.html', { method: 'HEAD' })
+      .then((res) => {
+        if (active) setWasmReady(res.ok);
+      })
+      .catch(() => {
+        if (active) setWasmReady(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const onFsChange = () => {
@@ -20,6 +36,7 @@ export default function GameSection() {
       } else {
         await document.exitFullscreen();
       }
+      iframeRef.current?.focus();
     } catch {
       /* Ignore fullscreen permission errors in restricted contexts */
     }
@@ -32,7 +49,7 @@ export default function GameSection() {
           <span className="section-badge">Arcade Container</span>
           <h2 className="section-title">Play Snake Evolution</h2>
           <p className="section-subtitle">
-            Dedicated responsive game container with fullscreen support for the browser edition.
+            Play the C11 + Raylib WebAssembly build directly in your browser, or switch to Fullscreen mode.
           </p>
         </div>
 
@@ -44,54 +61,89 @@ export default function GameSection() {
                   width: '10px',
                   height: '10px',
                   borderRadius: '50%',
-                  background: '#ffd740',
-                  boxShadow: '0 0 10px #ffd740',
+                  background: wasmReady ? '#28ff82' : '#ffd740',
+                  boxShadow: wasmReady ? '0 0 10px #28ff82' : '0 0 10px #ffd740',
                 }}
               />
               <span style={{ fontFamily: 'var(--font-display)', fontSize: '0.85rem', letterSpacing: '0.08em' }}>
-                SNAKE EVOLUTION // WEB RUNTIME
+                SNAKE EVOLUTION // {wasmReady ? 'LIVE WEBASSEMBLY' : 'WEB RUNTIME'}
               </span>
             </div>
 
-            <button type="button" className="btn btn-secondary" onClick={toggleFullscreen} style={{ padding: '0.55rem 1rem', fontSize: '0.78rem' }}>
-              {isFullscreen ? '⤓ Exit Fullscreen' : '⤢ Fullscreen'}
-            </button>
-          </div>
-
-          <div className="cabinet-screen">
-            <span className="section-badge" style={{ color: '#ffd740', borderColor: 'rgba(255, 215, 64, 0.45)', background: 'rgba(255, 215, 64, 0.1)' }}>
-              Browser Build Status
-            </span>
-            <h3
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(1.6rem, 3.5vw, 2.4rem)',
-                color: '#ffffff',
-                marginBottom: '0.75rem',
-              }}
-            >
-              COMING SOON
-            </h3>
-            <p className="card-text" style={{ maxWidth: '620px' }}>
-              Browser-compatible WebAssembly (<code>.wasm</code>) game files are not yet bundled in this repository.
-              The complete game is currently built as a native Windows C11 + Raylib desktop application (<code>snake_evolution.exe</code>).
-            </p>
-
-            <div className="code-snippet">
-              $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"; .\snake_evolution.exe
-            </div>
-
-            <div style={{ marginTop: '1.5rem', display: 'flex', flexWrap: 'wrap', gap: '0.85rem', justifyContent: 'center' }}>
-              <a
-                href="https://github.com/sableshweta830-debug/Snake_Game.C"
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-primary"
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+              {wasmReady && (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={() => iframeRef.current?.contentWindow?.location.reload()}
+                  style={{ padding: '0.55rem 0.9rem', fontSize: '0.78rem' }}
+                >
+                  ↻ Reload Game
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={toggleFullscreen}
+                style={{ padding: '0.55rem 1rem', fontSize: '0.78rem' }}
               >
-                Download / Source on GitHub
-              </a>
+                {isFullscreen ? '⤓ Exit Fullscreen' : '⤢ Fullscreen'}
+              </button>
             </div>
           </div>
+
+          {wasmReady ? (
+            <div className="cabinet-iframe-wrap">
+              <iframe
+                ref={iframeRef}
+                src="./game/snake_evolution.html"
+                title="Snake Evolution Playable WebAssembly Game"
+                className="cabinet-iframe"
+                allow="autoplay; fullscreen"
+              />
+              <p className="card-text" style={{ marginTop: '0.75rem', fontSize: '0.85rem', textAlign: 'center' }}>
+                Click inside the game screen to focus keyboard controls (<strong>WASD</strong> / <strong>Arrow Keys</strong>, <strong>P</strong> to Pause).
+              </p>
+            </div>
+          ) : (
+            <div className="cabinet-screen">
+              <span
+                className="section-badge"
+                style={{ color: '#ffd740', borderColor: 'rgba(255, 215, 64, 0.45)', background: 'rgba(255, 215, 64, 0.1)' }}
+              >
+                Browser Build Status
+              </span>
+              <h3
+                style={{
+                  fontFamily: 'var(--font-display)',
+                  fontSize: 'clamp(1.6rem, 3.5vw, 2.4rem)',
+                  color: '#ffffff',
+                  marginBottom: '0.75rem',
+                }}
+              >
+                {wasmReady === null ? 'CHECKING BUILD...' : 'COMING SOON'}
+              </h3>
+              <p className="card-text" style={{ maxWidth: '620px' }}>
+                Browser-compatible WebAssembly (<code>.wasm</code>) game files are not present in this local preview.
+                Run the native Windows C11 + Raylib desktop application locally or visit the live GitHub Pages deployment.
+              </p>
+
+              <div className="code-snippet">
+                $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"; .\snake_evolution.exe
+              </div>
+
+              <div style={{ marginTop: '1.5rem', display: 'flex', flexWrap: 'wrap', gap: '0.85rem', justifyContent: 'center' }}>
+                <a
+                  href="https://github.com/sableshweta830-debug/Snake_Game.C"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-primary"
+                >
+                  View Source on GitHub
+                </a>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

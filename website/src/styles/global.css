@@ -443,6 +443,25 @@ body {
   margin-bottom: 1.25rem;
 }
 
+.cabinet-iframe-wrap {
+  width: 100%;
+}
+
+.cabinet-iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 320px;
+  border: 1px solid rgba(40, 255, 130, 0.35);
+  border-radius: 14px;
+  background: #050711;
+  display: block;
+}
+
+.game-cabinet:fullscreen .cabinet-iframe {
+  height: calc(100vh - 130px);
+  aspect-ratio: auto;
+}
+
 .cabinet-screen {
   min-height: 390px;
   border-radius: 14px;
@@ -576,5 +595,27 @@ body {
   }
   .hero-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .section {
+    padding: 3.5rem 0;
+  }
+  .hero {
+    padding: 3rem 0 3.5rem;
+  }
+  .glass-card {
+    padding: 1.2rem;
+  }
+  .hero-actions .btn {
+    width: 100%;
+  }
+  .cabinet-iframe {
+    min-height: 220px;
+  }
+  .keycap {
+    width: 42px;
+    height: 42px;
   }
 }
